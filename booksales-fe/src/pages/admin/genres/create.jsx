@@ -3,51 +3,86 @@ import { useNavigate } from "react-router-dom";
 import { createGenre } from "../../../_services/genres";
 
 export default function CreateGenre() {
-  const [name, setName] = useState("");
   const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    name: "",
+    description: "",
+  });
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await createGenre({ name });
+      await createGenre(formData);
+      alert("Genre created successfully!");
       navigate("/admin/genres");
     } catch (error) {
-      console.log(error);
-      alert("Error creating genre");
+      console.error(error);
+      alert("Failed to create genre!");
     }
   };
 
   return (
-    <section className="bg-white dark:bg-gray-900">
-      <div className="max-w-2xl px-4 py-8 mx-auto">
-        <h2 className="mb-4 text-xl font-bold text-gray-900 dark:text-white">
-          Create New Genre
+    <section className="bg-gray-50 dark:bg-gray-900 min-h-screen">
+      <div className="max-w-2xl mx-auto py-8">
+        <h2 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white">
+          Create Genre
         </h2>
-        <form onSubmit={handleSubmit}>
-          <div className="mb-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
             <label
               htmlFor="name"
-              className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
             >
-              Genre Name
+              Name
             </label>
             <input
               type="text"
               id="name"
               name="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-indigo-600 focus:border-indigo-600 block w-full p-2.5"
-              placeholder="e.g. Fantasy"
+              value={formData.name}
+              onChange={handleChange}
+              className="mt-1 block w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white"
               required
             />
           </div>
-          <button
-            type="submit"
-            className="text-white bg-indigo-700 hover:bg-indigo-800 font-medium rounded-lg text-sm px-5 py-2.5"
-          >
-            Create Genre
-          </button>
+
+          <div>
+            <label
+              htmlFor="description"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
+              Description
+            </label>
+            <textarea
+              id="description"
+              name="description"
+              rows="4"
+              value={formData.description}
+              onChange={handleChange}
+              className="mt-1 block w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white"
+            ></textarea>
+          </div>
+
+          <div className="flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => navigate("/admin/genres")}
+              className="px-5 py-2.5 bg-gray-300 hover:bg-gray-400 text-gray-800 rounded-lg"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-5 py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg"
+            >
+              Save
+            </button>
+          </div>
         </form>
       </div>
     </section>
