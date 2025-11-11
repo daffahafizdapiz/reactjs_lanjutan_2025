@@ -2,8 +2,6 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Home from "./pages/public";
 import PublicLayout from "./layouts/public";
 import Books from "./pages/public/books";
-import Login from "./pages/auth/login";
-import Register from "./pages/auth/register";
 import AdminLayout from "./layouts/admin";
 import Dashboard from "./pages/admin";
 import AdminBooks from "./pages/admin/books";
@@ -16,6 +14,8 @@ import AuthorCreate from "./pages/admin/authors/create";
 import ShowBook from "./pages/public/books/show";
 import EditGenre from "./pages/admin/genres/edit";
 import EditAuthor from "./pages/admin/authors/edit";
+import Register from "./pages/auth/register";
+import Login from "./pages/auth/login";
 
 function App() {
   return (
@@ -31,8 +31,8 @@ function App() {
         </Route>
 
         {/* Auth */}
-        <Route path="login" element={<Login />} />
-        <Route path="register" element={<Register />} />
+        <Route path="/register" element={<Register/>} />
+        <Route path="/login" element={<Login />} />
 
         {/* Admin */}
         <Route path="admin" element={<AdminLayout />}>
