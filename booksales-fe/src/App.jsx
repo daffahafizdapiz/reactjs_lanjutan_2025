@@ -16,6 +16,9 @@ import EditGenre from "./pages/admin/genres/edit";
 import EditAuthor from "./pages/admin/authors/edit";
 import Register from "./pages/auth/register";
 import Login from "./pages/auth/login";
+import ProtectedRoute from "./components/ProtectedRoute";
+import AdminRoute from "./components/AdminRoute";
+import Transactions from "./pages/public/transactions";
 
 function App() {
   return (
@@ -31,32 +34,39 @@ function App() {
         </Route>
 
         {/* Auth */}
-        <Route path="/register" element={<Register/>} />
+        <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
 
+        {/*User Only (User yang sudah login) */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/transactions" element={<Transactions />} />
+        </Route>
+
         {/* Admin */}
-        <Route path="admin" element={<AdminLayout />}>
-          <Route index element={<Dashboard />} />
+        <Route element={<AdminRoute />}>
+          <Route path="admin" element={<AdminLayout />}>
+            <Route index element={<Dashboard />} />
 
-          {/* Books */}
-          <Route path="books">
-            <Route index element={<AdminBooks />} />
-            <Route path="create" element={<BookCreate />} />
-            <Route path="edit/:id" element={<BookEdit />} />
-          </Route>
+            {/* Books */}
+            <Route path="books">
+              <Route index element={<AdminBooks />} />
+              <Route path="create" element={<BookCreate />} />
+              <Route path="edit/:id" element={<BookEdit />} />
+            </Route>
 
-          {/* Genres */}
-          <Route path="genres">
-            <Route index element={<AdminGenres />} />
-            <Route path="create" element={<GenreCreate />} />
-            <Route path="edit/:id" element={<EditGenre />} />
-          </Route>
+            {/* Genres */}
+            <Route path="genres">
+              <Route index element={<AdminGenres />} />
+              <Route path="create" element={<GenreCreate />} />
+              <Route path="edit/:id" element={<EditGenre />} />
+            </Route>
 
-          {/* Authors */}
-          <Route path="authors">
-            <Route index element={<AdminAuthors />} />
-            <Route path="create" element={<AuthorCreate />} />
-            <Route path="edit/:id" element={<EditAuthor />} />
+            {/* Authors */}
+            <Route path="authors">
+              <Route index element={<AdminAuthors />} />
+              <Route path="create" element={<AuthorCreate />} />
+              <Route path="edit/:id" element={<EditAuthor />} />
+            </Route>
           </Route>
         </Route>
       </Routes>

@@ -13,7 +13,7 @@ export const API = axios.create({
   },
 });
 
-// ✅ Tambahkan interceptor untuk JWT Token
+//  Interceptor untuk JWT Token
 API.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
@@ -26,7 +26,7 @@ API.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// ✅ Optional: Interceptor untuk respon error (contoh token expired)
+// Interceptor untuk respon error (Token expired)
 API.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -34,7 +34,6 @@ API.interceptors.response.use(
       console.warn("⚠️ Token invalid atau expired, silakan login ulang.");
       localStorage.removeItem("token");
       localStorage.removeItem("user");
-      // Opsional: redirect manual ke login (jika mau)
       window.location.href = "/login";
     }
     return Promise.reject(error);

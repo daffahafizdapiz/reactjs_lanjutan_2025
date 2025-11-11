@@ -1,25 +1,35 @@
 // _services/authors.js
 import API from "../_api/index";
 
+// ✅ Public / User
 export const getAuthors = async () => {
-  const { data } = await API.get("/authors");
-  return data.data;
+  try {
+    const { data } = await API.get("/authors");
+    return data.data;
+  } catch (error) {
+    console.error("Error fetching authors:", error);
+    throw error;
+  }
 };
 
+export const showAuthor = async (id) => {
+  try {
+    const { data } = await API.get(`/authors/${id}`);
+    return data.data;
+  } catch (error) {
+    console.error("Error showing author:", error);
+    throw error;
+  }
+};
+
+// ✅ Admin only
 export const createAuthor = async (data) => {
   try {
     const formData = new FormData();
+    for (const key in data) formData.append(key, data[key]);
 
-    // kirim semua key dari form input
-    for (const key in data) {
-      formData.append(key, data[key]);
-    }
-
-    // kirim ke backend Laravel pakai multipart/form-data
     const response = await API.post("/authors", formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
+      headers: { "Content-Type": "multipart/form-data" },
     });
 
     return response.data;
@@ -29,25 +39,29 @@ export const createAuthor = async (data) => {
   }
 };
 
-export const updateAuthor = async (id, formData) => {
+export const updateAuthor = async (id, data) => {
   try {
+    const formData = new FormData();
+    for (const key in data) formData.append(key, data[key]);
+    formData.append("_method", "PUT");
+
     const res = await API.post(`/authors/${id}`, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
+      headers: { "Content-Type": "multipart/form-data" },
     });
+
     return res.data;
   } catch (err) {
-    console.error("Update Author Error:", err.response?.data || err.message);
+    console.error("Error updating author:", err.response?.data || err);
     throw err;
   }
 };
 
 export const deleteAuthor = async (id) => {
   try {
-    await API.delete(`/authors/${id}`)
+    const response = await API.delete(`/authors/${id}`);
+    return response.data;
   } catch (error) {
-    console.log(error);
-    throw error
+    console.error("Error deleting author:", error.response?.data || error);
+    throw error;
   }
 };

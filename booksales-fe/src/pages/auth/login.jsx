@@ -30,7 +30,10 @@ export default function Login() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
+    setFormData({ 
+      ...formData, 
+      [name]: value 
+    });
   };
 
   const handleSubmit = async (e) => {
@@ -61,7 +64,14 @@ export default function Login() {
         setSuccess("Login berhasil! Mengalihkan ke dashboard...");
 
         // Redirect setelah login sukses
-        setTimeout(() => navigate("/admin"), 1000);
+        setTimeout(() => {
+          const role = response.data.user.role;
+          if (role === "admin") {
+            navigate("/admin/dashboard");
+          } else {
+            navigate("/");
+          }
+        }, 1000);
       } else {
         setError(response.data.message || "Login gagal, coba lagi.");
       }
@@ -152,7 +162,7 @@ export default function Login() {
               <p className="text-sm font-light text-gray-500 dark:text-gray-400">
                 Don’t have an account yet?{" "}
                 <Link
-                  to="/register"
+                  to="register"
                   className="font-medium text-indigo-600 hover:underline dark:text-indigo-500"
                 >
                   Sign up
