@@ -1,20 +1,23 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import { API } from "../../_api"; // ✅ pakai instance axios dari _api/index.js
 
 export default function Register() {
   const navigate = useNavigate();
+
   const [form, setForm] = useState({
     name: "",
     email: "",
-    username: "",
     password: "",
   });
+
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
+  // ✅ Validasi input dasar
   const validateForm = () => {
-    if (!form.name || !form.email || !form.username || !form.password) {
+    if (!form.name || !form.email || !form.password) {
       setError("Semua field wajib diisi!");
       return false;
     }
@@ -30,17 +33,41 @@ export default function Register() {
     e.preventDefault();
     if (!validateForm()) return;
 
-    try {
-      const response = await axios.post("http://127.0.0.1:8000/api/register", form);
-      setSuccess("Registrasi berhasil! Silakan login.");
-      setError("");
-      setForm({ name: "", email: "", username: "", password: "" });
+    setLoading(true);
+    setError("");
+    setSuccess("");
 
-      // Redirect otomatis ke halaman login
-      setTimeout(() => navigate("/login"), 1500);
+    try {
+      // 🔥 Kirim data ke backend Laravel
+      const response = await API.post("/register", form);
+
+      console.log("✅ Register response:", response.data);
+
+      if (response.data.success) {
+        setSuccess("Registrasi berhasil! Silakan login.");
+        setForm({ name: "", email: "", password: "" });
+
+        // Redirect otomatis ke login setelah 1,5 detik
+        setTimeout(() => navigate("/login"), 1500);
+      } else {
+        setError("Registrasi gagal. Periksa kembali data kamu.");
+      }
     } catch (err) {
-      console.error(err);
-      setError(err.response?.data?.message || "Registrasi gagal. Coba lagi.");
+      console.error("❌ Register error:", err);
+      const backendError =
+        err.response?.data?.errors ??
+        err.response?.data?.message ??
+        "Registrasi gagal. Coba lagi.";
+
+      // Ambil pesan error dari Laravel validation
+      if (typeof backendError === "object") {
+        const messages = Object.values(backendError).flat().join(" ");
+        setError(messages);
+      } else {
+        setError(backendError);
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -53,7 +80,7 @@ export default function Register() {
               Create an account
             </h1>
 
-            {/* Alert */}
+            {/* ✅ Alert messages */}
             {error && (
               <div className="p-3 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400">
                 {error}
@@ -65,10 +92,14 @@ export default function Register() {
               </div>
             )}
 
+            {/* ✅ Form */}
             <form className="space-y-4 md:space-y-6" onSubmit={handleSubmit}>
-              {/* Field Inputs */}
+              {/* Name */}
               <div>
-                <label htmlFor="name" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                <label
+                  htmlFor="name"
+                  className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                >
                   Full Name
                 </label>
                 <input
@@ -81,8 +112,12 @@ export default function Register() {
                 />
               </div>
 
+              {/* Email */}
               <div>
-                <label htmlFor="email" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                <label
+                  htmlFor="email"
+                  className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                >
                   Your email
                 </label>
                 <input
@@ -95,44 +130,42 @@ export default function Register() {
                 />
               </div>
 
+              {/* Password */}
               <div>
-                <label htmlFor="username" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
-                  Username
-                </label>
-                <input
-                  type="text"
-                  id="username"
-                  value={form.username}
-                  onChange={(e) => setForm({ ...form, username: e.target.value })}
-                  className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-indigo-600 focus:border-indigo-600 block w-full p-2.5"
-                  placeholder="johndoe123"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="password" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                <label
+                  htmlFor="password"
+                  className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                >
                   Password
                 </label>
                 <input
                   type="password"
                   id="password"
                   value={form.password}
-                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, password: e.target.value })
+                  }
                   className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-indigo-600 focus:border-indigo-600 block w-full p-2.5"
                   placeholder="••••••••"
                 />
               </div>
 
+              {/* Submit */}
               <button
                 type="submit"
+                disabled={loading}
                 className="w-full text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:outline-none focus:ring-indigo-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center"
               >
-                Create an account
+                {loading ? "Creating account..." : "Create an account"}
               </button>
 
+              {/* Link ke Login */}
               <p className="text-sm font-light text-gray-500 dark:text-gray-400">
                 Already have an account?{" "}
-                <Link to="/login" className="font-medium text-indigo-600 hover:underline dark:text-indigo-500">
+                <Link
+                  to="/login"
+                  className="font-medium text-indigo-600 hover:underline dark:text-indigo-500"
+                >
                   Login here
                 </Link>
               </p>

@@ -14,6 +14,7 @@ export default function Login() {
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Validasi sederhana
   const validateForm = () => {
     if (!formData.email || !formData.password) {
       setError("Email dan password wajib diisi!");
@@ -41,27 +42,29 @@ export default function Login() {
     setSuccess("");
 
     try {
-      // Dapatkan CSRF token Laravel Sanctum
-      await axios.get("http://localhost:8000/sanctum/csrf-cookie", {
-        withCredentials: true,
-      });
-
-      // Kirim request login
+      // Kirim request login ke backend Laravel (JWT)
       const response = await axios.post(
-        "http://localhost:8000/api/login",
+        "http://127.0.0.1:8000/api/login",
         formData,
-        { withCredentials: true }
+        {
+          headers: { "Content-Type": "application/json" },
+        }
       );
 
       console.log("Login sukses:", response.data);
 
-      // Simpan token kalau backend mengembalikannya
-      if (response.data.token) {
+      if (response.data.success) {
         localStorage.setItem("token", response.data.token);
-      }
 
-      setSuccess("Login berhasil! Mengalihkan ke dashboard...");
-      setTimeout(() => navigate("/admin"), 1000);
+        localStorage.setItem("user", JSON.stringify(response.data.user));
+
+        setSuccess("Login berhasil! Mengalihkan ke dashboard...");
+
+        // Redirect setelah login sukses
+        setTimeout(() => navigate("/admin"), 1000);
+      } else {
+        setError(response.data.message || "Login gagal, coba lagi.");
+      }
     } catch (err) {
       console.error("Login gagal:", err);
       setError(
@@ -72,6 +75,8 @@ export default function Login() {
       setLoading(false);
     }
   };
+
+  console.log("Data login:", formData);
 
   return (
     <section className="bg-gray-50 dark:bg-gray-900">
